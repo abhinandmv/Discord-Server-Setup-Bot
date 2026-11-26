@@ -25,7 +25,7 @@ from discord.ext import commands
 import templates
 from core import ui
 from core.builder import Builder, BuildResult
-from core.permissions import PRESET_LABELS, is_server_owner, missing_bot_permissions, owner_only
+from core.permissions import PRESET_LABELS, is_trusted, missing_bot_permissions, trusted_only
 from core.wipe import deletable_count
 from core.plan import (MAX_EXTRA_CHANNELS, MAX_ROLE_GROUPS, MAX_SELF_ROLES, MAX_SUBJECTS, Plan,
                        WizardAnswers, build_plan, find_conflicts, followups_for,
@@ -197,9 +197,9 @@ class Wizard(commands.Cog):
     # ------------------------------------------------------------------ #
     @app_commands.command(name="setup", description="Run the server setup wizard")
     @app_commands.guild_only()
-    # Building (and fresh start) reshapes the whole server: owner only.
+    # Building (and fresh start) reshapes the whole server: owner or trusted roles.
     @app_commands.default_permissions(administrator=True)
-    @owner_only()
+    @trusted_only()
     async def setup_command(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
         assert guild is not None
@@ -725,9 +725,11 @@ class Wizard(commands.Cog):
 
         async with lock:
             self.end(session)
-            if not is_server_owner(interaction.user, guild):  # ownership may have moved
+            # Ownership or trusted roles may have changed while the wizard was open.
+            if not is_trusted(interaction.user, guild, self.bot.storage):
                 await interaction.response.edit_message(
-                    embed=discord.Embed(description="Only the server owner can run setup. "
+                    embed=discord.Embed(description="Only the server owner or a trusted role can "
+                                                    "run setup. "
                                                     "Nothing was changed.", colour=ui.RED),
                     view=None)
                 return

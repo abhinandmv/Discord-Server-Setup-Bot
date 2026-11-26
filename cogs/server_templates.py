@@ -20,7 +20,7 @@ from discord.ext import commands
 from core import ui
 from core.layout import LayoutApplier, as_template, layout_counts, snapshot, validate_layout
 from cogs.backup import run_layout_job
-from core.permissions import owner_only
+from core.permissions import trusted_only
 from core.wipe import deletable_count
 
 log = logging.getLogger(__name__)
@@ -67,7 +67,7 @@ class ApplyView(discord.ui.View):
 
 class Templates(commands.Cog):
     # Anyone can save a layout and keep it in their own list; applying it is
-    # only possible in a server you own (see apply).
+    # only possible where you're the owner or have a trusted role (see apply).
     template = app_commands.Group(
         name="template", description="Save and reuse server layouts", guild_only=True)
 
@@ -117,8 +117,8 @@ class Templates(commands.Cog):
                                 colour=ui.BLURPLE),
             ephemeral=True)
 
-    @template.command(name="apply", description="Build one of your templates in a server you own")
-    @owner_only()
+    @template.command(name="apply", description="Build one of your templates in this server")
+    @trusted_only()
     @app_commands.autocomplete(name=name_autocomplete)
     async def apply(self, interaction: discord.Interaction, name: str) -> None:
         layout = self._get(interaction.user.id, name)

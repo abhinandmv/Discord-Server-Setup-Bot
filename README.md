@@ -119,17 +119,18 @@ python bot.py
 
 ### Commands
 
-Who can use what is decided by the bot. There's nothing to configure.
+Who can use what is decided by the bot. The only thing to configure is which roles you trust to build the server.
 
-**🔒 Server owner only.** These build, delete or rebuild the server, so even admins can't run them. They're hidden from regular members.
+**🔒 Server owner (and trusted roles).** These build, delete or rebuild the server, so even admins can't run them unless you trust their role. They're hidden from regular members.
 
-| Command | What it does |
-|---|---|
-| `/setup` | Runs the setup wizard. Only you can see the wizard messages. |
-| `/reset` | Deletes everything the bot created, after you confirm. |
-| `/backup` | Saves the current channel layout. The 10 newest backups are kept. |
-| `/restore` | Pick a backup and rebuild the channels from it (asks you to type `DELETE`). |
-| `/template apply` | Builds one of your templates in a server **you own**. |
+| Command | Who | What it does |
+|---|---|---|
+| `/setup` | Owner + trusted | Runs the setup wizard. Only you can see the wizard messages. |
+| `/backup` | Owner + trusted | Saves the current channel layout. The 10 newest backups are kept. |
+| `/restore` | Owner + trusted | Pick a backup and rebuild the channels from it (asks you to type `DELETE`). |
+| `/template apply` | Owner + trusted | Builds one of your templates in this server. |
+| `/reset` | Owner only | Deletes everything the bot created, after you confirm. |
+| `/access add role` · `/access remove role` · `/access list` | Owner only | Choose which roles are trusted. Trusted roles still can't do more than their own Discord permissions allow. To show the hidden commands to a trusted role, allow it under **Server Settings → Integrations → the bot**. |
 
 **🛡️ Moderators.** Anyone with the staff role `/setup` creates (e.g. ⚔️ Knight, 🎮 Game Master, 🧑‍💼 Manager) can use these: that role already has the permissions below. To make someone a moderator, just give them the staff role.
 
@@ -338,7 +339,7 @@ More in [setup.md](setup.md#troubleshooting).
 - **Verification** hides channels from members who haven't verified, including people who were already in the server. Admins and the staff role always see everything.
 - **Backups and templates** hold channel names, order, topics, settings and permissions, but not messages. Restoring rebuilds stage channels as voice channels.
 - **Templates** only include channels the person saving them can see, and never include member-specific permissions.
-- **Permission safety:** `/setup`, `/reset`, `/backup`, `/restore` and `/template apply` are **server-owner only**. The checks below still apply as a second layer, so the bot never does more than the person asking could do themselves:
+- **Permission safety:** `/reset` and `/access` are **server-owner only**; `/setup`, `/backup`, `/restore` and `/template apply` are for the owner and roles they trusted with `/access`. The checks below still apply as a second layer, so the bot never does more than the person asking could do themselves:
   - New roles only get permissions that the person running `/setup` has.
   - Fresh start and `/reset` won't delete roles above that person's highest role.
   - An existing role is only made a reaction role or level reward if it has no moderator/admin permissions, doesn't unlock any channels, **and** the person running `/setup` could assign it themselves.

@@ -13,7 +13,7 @@ from discord.ext import commands
 
 import config
 import templates
-from core.permissions import NotServerOwner
+from core.permissions import NotServerOwner, NotTrusted
 from core.storage import Storage
 
 log = logging.getLogger("setup_bot")
@@ -21,7 +21,8 @@ log = logging.getLogger("setup_bot")
 EXTENSIONS = ("cogs.wizard", "cogs.reset", "cogs.role_menu", "cogs.tickets", "cogs.welcome",
               "cogs.leveling", "cogs.stats", "cogs.moderation", "cogs.backup",
               "cogs.server_templates", "cogs.temp_voice", "cogs.giveaways", "cogs.suggestions",
-              "cogs.birthdays", "cogs.announce", "cogs.reminders", "cogs.message_log", "cogs.help")
+              "cogs.birthdays", "cogs.announce", "cogs.reminders", "cogs.message_log", "cogs.access",
+              "cogs.help")
 
 
 class SetupBot(commands.Bot):
@@ -85,6 +86,8 @@ class SetupBot(commands.Bot):
             text = "This command only works inside a server."
         elif isinstance(error, NotServerOwner):
             text = "🔒 Only the **server owner** can use this command."
+        elif isinstance(error, NotTrusted):
+            text = "🔒 Only the **server owner** or a **trusted role** (see `/access`) can use this command."
         else:
             log.exception("Unhandled error in /%s", interaction.command and interaction.command.name,
                           exc_info=error)

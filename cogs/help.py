@@ -7,9 +7,10 @@ from discord import app_commands
 from discord.ext import commands
 
 from core import ui
-from core.permissions import MOD_COMMAND_PERMISSIONS, is_server_owner
+from core.permissions import MOD_COMMAND_PERMISSIONS, is_server_owner, is_trusted
 
-OWNER_COMMANDS = {"setup", "reset", "backup", "restore", "template apply"}
+OWNER_COMMANDS = {"reset", "access add", "access remove", "access list"}
+TRUSTED_COMMANDS = {"setup", "backup", "restore", "template apply"}  # owner or trusted roles
 
 
 def required_permission(qualified_name: str) -> str | None:
@@ -28,6 +29,7 @@ class Help(commands.Cog):
         user, guild = interaction.user, interaction.guild
         perms = user.guild_permissions
         owner = is_server_owner(user, guild)
+        trusted = is_trusted(user, guild, self.bot.storage)
         tiers: dict[str, list[str]] = {"owner": [], "mod": [], "everyone": []}
         for cmd in sorted(self.bot.tree.walk_commands(), key=lambda c: c.qualified_name):
             if isinstance(cmd, app_commands.Group):
@@ -35,6 +37,9 @@ class Help(commands.Cog):
             line = f"`/{cmd.qualified_name}` · {cmd.description}"
             if cmd.qualified_name in OWNER_COMMANDS:
                 if owner:
+                    tiers["owner"].append(line)
+            elif cmd.qualified_name in TRUSTED_COMMANDS:
+                if trusted:
                     tiers["owner"].append(line)
             elif (perm := required_permission(cmd.qualified_name)) is not None:
                 if perms.administrator or getattr(perms, perm):
@@ -44,7 +49,7 @@ class Help(commands.Cog):
 
         embed = discord.Embed(title="🧙 What I can do for you", colour=ui.BLURPLE,
                               description="Only commands you're allowed to use are listed.")
-        for key, title in (("owner", "🔒 Server owner"), ("mod", "🛡️ Moderators"),
+        for key, title in (("owner", "🔒 Server owner & trusted roles"), ("mod", "🛡️ Moderators"),
                            ("everyone", "👥 Everyone")):
             if tiers[key]:
                 embed.add_field(name=title, value=ui.bullet_list(tiers[key]), inline=False)

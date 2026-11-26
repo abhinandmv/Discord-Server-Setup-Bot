@@ -195,6 +195,38 @@ def owner_only():
     return app_commands.check(predicate)
 
 
+class NotTrusted(app_commands.CheckFailure):
+    def __init__(self) -> None:
+        super().__init__("Only the server owner or a trusted role can use this command.")
+
+
+TRUSTED_ROLES_KEY = "trusted_roles"  # guild setting: role IDs added with /access add
+
+
+def is_trusted(member: discord.abc.User, guild: discord.Guild | None, storage) -> bool:
+    """The server owner, or a member holding a role the owner trusted with /access."""
+    if guild is None:
+        return False
+    if is_server_owner(member, guild):
+        return True
+    trusted = set(storage.get_json(guild.id, TRUSTED_ROLES_KEY, None) or [])
+    return any(role.id in trusted for role in getattr(member, "roles", []))
+
+
+def trusted_only():
+    """Building and restoring: the owner, or roles the owner trusted (/reset stays owner_only).
+
+    Like owner_only, these are marked Administrator-only so regular members don't
+    see them; the owner can show them to a trusted role under Server Settings ->
+    Integrations.
+    """
+    async def predicate(interaction: discord.Interaction) -> bool:
+        if not is_trusted(interaction.user, interaction.guild, interaction.client.storage):
+            raise NotTrusted()
+        return True
+    return app_commands.check(predicate)
+
+
 # Moderation commands -> the Discord permission a moderator needs. The staff
 # role /setup creates (templates.DEFAULT_ROLES["staff"]) has all of these, so
 # giving someone that role is all it takes to make them a moderator.

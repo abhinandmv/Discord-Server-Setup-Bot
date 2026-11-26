@@ -16,7 +16,7 @@ from discord.ext import commands
 
 from core import ui
 from core.layout import LayoutApplier, LayoutResult, layout_counts, snapshot
-from core.permissions import is_server_owner, missing_bot_permissions, owner_only
+from core.permissions import is_trusted, missing_bot_permissions, trusted_only
 from core.wipe import deletable_count
 
 log = logging.getLogger(__name__)
@@ -74,9 +74,9 @@ async def run_layout_job(bot, interaction: discord.Interaction,
         return
     async with lock:
         # Permissions may have changed while the confirmation was open.
-        if not is_server_owner(interaction.user, guild):
-            await reply(discord.Embed(description="Only the server owner can do this. Nothing was "
-                                                  "changed.", colour=ui.RED))
+        if not is_trusted(interaction.user, guild, bot.storage):
+            await reply(discord.Embed(description="Only the server owner or a trusted role can do "
+                                                  "this. Nothing was changed.", colour=ui.RED))
             return
         missing = missing_bot_permissions(guild.me.guild_permissions)
         if missing:
@@ -178,7 +178,7 @@ class Backup(commands.Cog):
     @app_commands.command(name="backup", description="Save the current channel layout")
     @app_commands.guild_only()
     @app_commands.default_permissions(administrator=True)
-    @owner_only()
+    @trusted_only()
     async def backup(self, interaction: discord.Interaction) -> None:
         layout = snapshot(interaction.guild)
         backup_id = self.bot.storage.add_backup(interaction.guild.id,
@@ -191,7 +191,7 @@ class Backup(commands.Cog):
     @app_commands.command(name="restore", description="Rebuild the channels from a saved backup")
     @app_commands.guild_only()
     @app_commands.default_permissions(administrator=True)
-    @owner_only()
+    @trusted_only()
     async def restore(self, interaction: discord.Interaction) -> None:
         backups = self.bot.storage.backups(interaction.guild.id)
         if not backups:
