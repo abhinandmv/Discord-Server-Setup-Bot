@@ -121,6 +121,10 @@ class Announce(commands.Cog):
             await interaction.response.send_message(f"You can't post in {channel.mention}.",
                                                     ephemeral=True)
             return
+        if images and not mine.attach_files:
+            await interaction.response.send_message(
+                f"You can't attach files in {channel.mention}.", ephemeral=True)
+            return
         if ping != "none" and not mine.mention_everyone:
             await interaction.response.send_message(
                 "You don't have permission to ping @everyone or @here there.", ephemeral=True)
