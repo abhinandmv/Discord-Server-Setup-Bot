@@ -284,6 +284,8 @@ class Builder:
                             spec.name, category=parent, overwrites=overwrites, reason=REASON)
                     else:
                         kwargs = {"topic": spec.topic} if spec.topic else {}
+                        if spec.slowmode:
+                            kwargs["slowmode_delay"] = spec.slowmode
                         factory = lambda: self.guild.create_text_channel(  # noqa: E731
                             spec.name, category=parent, overwrites=overwrites, reason=REASON,
                             **kwargs)

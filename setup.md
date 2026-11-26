@@ -29,7 +29,7 @@ Still on the **Bot** page:
 
 | Setting | Value |
 |---|---|
-| Public Bot | Off (recommended, so only you can invite it) |
+| Public Bot | Off for now, so only you can invite it. See [deploy.md](deploy.md) to open it up. |
 | Requires OAuth2 Code Grant | **Off** |
 | Presence Intent | Off |
 | Server Members Intent | **On** |
@@ -186,6 +186,8 @@ The README has the full testing checklist.
 ---
 
 ## Going live on your real server
+
+> For hosting 24/7 and using the bot in several servers, see **[deploy.md](deploy.md)**. The steps below are the quick version.
 
 1. Invite the bot to the real server with the same URL (Step 4) and move its role up (Step 5).
 2. Either change `TEST_GUILD_ID` to the real server's ID, or leave it **empty** to sync commands globally to every server the bot is in. Global sync can take up to an hour.

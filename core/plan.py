@@ -60,6 +60,7 @@ class ChannelSpec:
     topic: str | None = None
     special: str | None = None
     gated: bool = False  # hidden until verified
+    slowmode: int = 0  # seconds between messages per member
     existing_id: int | None = None
 
     @property
@@ -325,7 +326,7 @@ def build_plan(a: WizardAnswers) -> Plan:
         by_category[d["category"]].append(ChannelSpec(
             name=name, kind=d["type"], preset=d.get("preset"),
             topic=d.get("topic"), special=d.get("special"),
-            gated=gate and not d.get("ungated"),
+            gated=gate and not d.get("ungated"), slowmode=d.get("slowmode", 0),
         ))
 
     for key, cat in templates.CATEGORIES.items():

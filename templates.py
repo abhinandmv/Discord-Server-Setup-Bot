@@ -95,13 +95,16 @@ XP_COOLDOWN_SECONDS = 60
 
 
 def text(name: str, category: str, preset: str | None = None, *, emoji: str | None = None,
-         topic: str | None = None, special: str | None = None, ungated: bool = False) -> dict:
+         topic: str | None = None, special: str | None = None, ungated: bool = False,
+         slowmode: int = 0) -> dict:
     """A text channel. preset=None means 'inherit the category preset'.
 
     ungated=True keeps it visible to members who haven't verified yet.
+    slowmode is seconds between messages per member (0-21600, Discord's max is 6 hours).
     """
     return {"type": "text", "name": name, "emoji": emoji, "category": category,
-            "preset": preset, "topic": topic, "special": special, "ungated": ungated}
+            "preset": preset, "topic": topic, "special": special, "ungated": ungated,
+            "slowmode": slowmode}
 
 
 def voice(name: str, category: str, preset: str | None = None, *, emoji: str | None = None,
@@ -117,6 +120,7 @@ def voice(name: str, category: str, preset: str | None = None, *, emoji: str | N
 CATEGORIES: dict[str, dict] = {
     "stats":       {"name": "📊 SERVER STATS",  "preset": "locked"},
     "info":        {"name": "📌 INFORMATION",   "preset": "public"},
+    "releases":    {"name": "📚 RELEASES",      "preset": "public"},
     "community":   {"name": "💬 COMMUNITY",     "preset": "public"},
     "gaming":      {"name": "🎮 GAMING",        "preset": "public"},
     "game_voice":  {"name": "🎧 SQUAD VOICE",   "preset": "public"},
@@ -132,6 +136,7 @@ CATEGORIES: dict[str, dict] = {
     "events":      {"name": "🎉 EVENTS",        "preset": "public"},
     "voice":       {"name": "🔊 VOICE LOUNGE",  "preset": "public"},
     "support":     {"name": "🆘 SUPPORT",       "preset": "public"},
+    "workroom":    {"name": "🛠️ WORKROOM",      "preset": "staff_only"},
     "tickets":     {"name": "🎫 OPEN TICKETS",  "preset": "tickets"},
     "staff":       {"name": "🛡️ STAFF ROOM",    "preset": "staff_only"},
 }
@@ -512,6 +517,88 @@ SERVER_TYPES: dict[str, dict] = {
         "default_features": ["announcements", "rules_welcome", "verification", "events",
                              "voice_hangouts", "media_memes", "support_tickets", "staff_area", "automod", "temp_voice", "suggestions", "birthdays"],
     },
+    "manga": {
+        "label": "Manga Scans",
+        "emoji": "📖",
+        "description": "A scanlation group: releases, scan requests and a hidden team workroom",
+        # The staff role is the scan team itself: it moderates and sees the workroom.
+        "staff_role": "🖋️ Scan Team", "staff_color": 0xE91E63,
+        "member_role": "📖 Reader", "member_color": 0x5DADE2,
+        "roles": [
+            {"name": "👑 Group Leader", "color": 0xF1C40F, "hoist": True, "above_staff": True},
+            {"name": "🈂️ Translator", "color": 0x9B59B6, "hoist": True},
+            {"name": "📦 Raw Provider", "color": 0xE67E22, "hoist": True},
+            {"name": "💎 Supporter", "color": 0xFF73FA, "hoist": True},
+            {"name": "📚 Bookworm", "color": 0xC0392B, "hoist": True, "level": 25},
+            {"name": "🔖 Avid Reader", "color": 0x8E44AD, "level": 10},
+            {"name": "🌱 New Reader", "color": 0x95A5A6, "level": 3},
+        ],
+        "rules": {
+            "title": "📜 Server Rules",
+            "items": [
+                ("📌", "Follow Discord's policies",
+                 "Abide by Discord's Terms of Service and Community Guidelines."),
+                ("💬", "Be safe, friendly and respectful",
+                 "No toxicity, harassment, slurs or offensive behaviour. "
+                 "Keep usernames and profiles appropriate."),
+                ("🔇", "No spam, pings or language issues",
+                 "No spam or irrelevant messages. Don't ping the team without reason. "
+                 "Use English in general chats."),
+                ("🚫", "Spoilers and sensitive topics",
+                 "Wrap chapters we haven't released yet in ||spoiler tags||. "
+                 "Keep disturbing topics out of public channels."),
+                ("🔞", "NSFW policy",
+                 "No NSFW in public channels. Sexual content involving minors is strictly "
+                 "forbidden and gets an instant ban."),
+                ("🆔", "Profile and alt account rules",
+                 "No offensive or impersonating profiles. Alts used to dodge a punishment are banned."),
+                ("🏴", "Respect the team's work",
+                 "Don't repost our scans, strip credits or watermarks, or upload them to "
+                 "aggregator sites."),
+                ("📥", "Requests go in scan-requests",
+                 "One request per 6 hours, with the title and a link. Please don't ask for ETAs."),
+            ],
+        },
+        "room_name": "📖 {user}'s Reading Room",
+        "birthday_message": "🎂 Happy birthday, {user}! Here's to another great chapter. 🎉",
+        "welcome_message": "📖 Welcome, **{user}**! Read the rules, check out our projects and "
+                           "drop your next read in scan-requests.",
+        "category_names": {
+            "stats": "-=Stats=-", "info": "-=Community=-", "releases": "-=Projects=-",
+            "community": "-=General=-", "voice": "-=Studio=-", "support": "-=Support=-",
+            "workroom": "-=Workroom=-", "tickets": "-=Tickets=-", "staff": "-=Staff=-",
+        },
+        "renames": {
+            "welcome": ("👋", "welcome-introduction"),
+            "reaction-roles": ("🎭", "pick-your-roles"),
+            "open-a-ticket": ("📩", "contact-the-team"),
+            "media": ("🎨", "fan-art"),
+            "Lounge": ("🔊", "General"),
+            "Chill Zone": ("📖", "Reading Lounge"),
+            "Staff Voice": ("🔒", "Team Voice"),
+        },
+        "channels": [
+            text("projects", "releases", "readonly", emoji="🗂️",
+                 topic="Every series we're working on, with its status and where to read it."),
+            text("new-chapters", "releases", "announcement", emoji="🆕",
+                 topic="New chapter releases. Grab the Release Pings role to get notified."),
+            text("scan-requests", "releases", emoji="📥", slowmode=6 * 3600,
+                 topic="Request a series: title, link and why you love it. "
+                       "One message per 6 hours. No ETA questions."),
+            text("manga-discussion", "community", emoji="📚",
+                 topic="Talk about the chapters. Spoiler-tag anything we haven't released yet."),
+            text("recommendations", "community", emoji="🔖", topic="Share what you're reading."),
+            text("raws", "workroom", emoji="📦", topic="Raw sources and scans for each project."),
+            text("translation", "workroom", emoji="🈂️", topic="Scripts and translation questions."),
+            text("ready-to-release", "workroom", emoji="🚀", topic="Final chapters waiting to go out."),
+        ],
+        "default_features": ["announcements", "rules_welcome", "verification", "voice_hangouts",
+                             "media_memes", "support_tickets", "staff_area", "reaction_roles",
+                             "leveling", "automod", "suggestions"],
+        "default_reaction_roles": "Pings: 🔔 Release Pings, 📢 Announcement Pings\n"
+                                  "Favourite genre: ⚔️ Action, 💕 Romance, 😂 Comedy, "
+                                  "👻 Horror, 🍵 Slice of Life, 🧙 Fantasy",
+    },
 }
 
 # --------------------------------------------------------------------------- #
@@ -674,6 +761,9 @@ def validate() -> None:
                 problems.append(f"{where}: stat channels must be voice channels")
             if ch.get("special") is not None and ch["special"] not in SPECIALS:
                 problems.append(f"{where}: unknown special {ch['special']!r}")
+            slowmode = ch.get("slowmode", 0)
+            if not (isinstance(slowmode, int) and 0 <= slowmode <= 21600):
+                problems.append(f"{where}: slowmode must be 0-21600 seconds")
 
     for key, cat in CATEGORIES.items():
         if cat.get("preset") not in PRESETS:

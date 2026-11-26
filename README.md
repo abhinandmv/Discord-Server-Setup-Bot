@@ -24,6 +24,7 @@ Built with [discord.py](https://github.com/Rapptz/discord.py) 2.x.
   | 🎬 Creator / YouTube | 🎬 Creator, 🛠️ Crew, 💎 Subscriber, 🎨 Artist, ⭐ Fan | 🌱 Regular Viewer (3) → 🔥 Superfan (15) | `🎥┃uploads`, `💡┃feedback`, `🤝┃collabs` |
   | 💬 General hangout | 🌟 Guardian, 🎉 Party Starter, 🌸 Resident | 🌱 Newbie (3) → 💫 Regular (10) → 🏅 Legend (30) | `🌀┃off-topic`, `👋┃introductions` |
   | 💼 Work / Team | 🏛️ Founder, 🧑‍💼 Manager, 🧠 Team Lead, 👔 Team Member, 🤝 Guest | 🌱 New Hire (3) → ⭐ Rising Star (10) → 🏆 MVP (25) | `📋┃standup`, `✅┃tasks`, `📞 Meeting Room 1` |
+  | 📖 Manga Scans | 👑 Group Leader, 🖋️ Scan Team, 🈂️ Translator, 📦 Raw Provider, 💎 Supporter, 📖 Reader | 🌱 New Reader (3) → 🔖 Avid Reader (10) → 📚 Bookworm (25) | `-=Projects=-`, `scan-requests` (6 h slowmode), hidden `-=Workroom=-` |
 
   Each type also has its own welcome message and rules, posted in the rules channel. For example, Fantasy greets newcomers with *"A new traveler approaches the castle gates!"* and posts **⚖️ The Laws of the Realm**. Work posts a **📘 Team Handbook** and has verification on by default.
 
@@ -142,7 +143,7 @@ Who can use what is decided by the bot. There's nothing to configure.
 | `/lockdown [channel/server] [pause_invites] [reason]` | Timeout Members | Stops everyone except staff from talking. The server-wide version can also pause new joins. |
 | `/unlock [channel/server]` | Timeout Members | Ends the lockdown and restores the exact previous permissions. |
 | `/giveaway start prize duration [winners]` · `/giveaway end id` | Timeout Members | Runs a giveaway in this channel. Only the host or the owner can end it early or reroll. |
-| `/announce [#channel] [ping]` | Manage Messages | Opens a form for a styled announcement. Pinging @everyone needs that permission too. |
+| `/announce [#channel] [ping] [image] [thumbnail]` | Manage Messages | Opens a form for a styled announcement (title, message, colour, footer). Attach an image (e.g. a QR code) or thumbnail and it's uploaded with the post; nothing is saved by the bot. Pinging @everyone needs that permission too. |
 | `/remind channel #channel when text [repeat]` | Manage Messages | Repeating channel reminders, e.g. a weekday standup at `09:00` with `utc_offset +5:30`. |
 
 Mods can't target the server owner, bots, themselves, or anyone whose highest role is equal to or above theirs.
@@ -166,7 +167,7 @@ So anyone can copy a server's layout they like and build it in their own server 
 ### For the server owner: setting up your server
 
 1. **Type `/setup`** in any channel and press Enter.
-2. **Pick a server type** (Gaming, Fantasy / Anime, Study group, Creator / YouTube, General hangout or Work / Team). This decides the role names, colours and channel theme.
+2. **Pick a server type** (Gaming, Fantasy / Anime, Study group, Creator / YouTube, General hangout, Work / Team or Manga Scans). This decides the role names, colours and channel theme.
 3. **Choose features** by clicking their buttons (green = on, grey = off). With **Rules & welcome**, the theme's rules are posted in the rules channel for you. Sensible defaults are pre-selected; click to turn things on or off, then press **Next**:
 
    | Feature | What you get |
@@ -297,7 +298,10 @@ cogs/
   message_log.py    edited/deleted message log
   help.py           /help
 Dockerfile          container image for running 24/7
+scripts/
+  clear_guild_commands.py  remove test-server-only commands after going global
 setup.md            step-by-step first-time setup guide
+deploy.md           hosting 24/7 and using the bot in many servers
 ```
 
 ---
@@ -348,6 +352,8 @@ More in [setup.md](setup.md#troubleshooting).
 ---
 
 ## ☁️ Running 24/7
+
+> **Using the bot in several servers, or hosting it properly?** Follow the step-by-step **[deploy.md](deploy.md)**. It covers global commands, invite links, Railway, a free VPS or a Raspberry Pi, updates, backups and Discord verification.
 
 The bot only works while `python bot.py` is running, so it goes offline when your computer sleeps. To keep it online, run it on an always-on machine. The included `Dockerfile` works almost anywhere.
 

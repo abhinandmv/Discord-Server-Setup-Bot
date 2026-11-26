@@ -1,7 +1,12 @@
-"""/announce: staff write a styled announcement in a pop-up form and the bot posts it."""
+"""/announce: staff write a styled announcement in a pop-up form and the bot posts it.
+
+Images are re-uploaded with the message itself (attachment://), so nothing is stored
+by the bot and no outside image host is needed.
+"""
 
 from __future__ import annotations
 
+import os
 import re
 from typing import Literal
 
@@ -33,10 +38,13 @@ class AnnounceModal(discord.ui.Modal, title="New announcement"):
     body = discord.ui.TextInput(label="Message", style=discord.TextStyle.paragraph, max_length=4000)
     colour = discord.ui.TextInput(label="Colour (name like gold/red, or #hex)", required=False,
                                   max_length=20, placeholder="blurple")
+    footer = discord.ui.TextInput(label="Footer (optional)", required=False, max_length=2048,
+                                  placeholder="Leave empty for \"Posted by <you>\"")
 
-    def __init__(self, channel: discord.TextChannel, ping: str) -> None:
+    def __init__(self, channel: discord.TextChannel, ping: str,
+                 images: dict[str, discord.Attachment]) -> None:
         super().__init__()
-        self.channel, self.ping = channel, ping
+        self.channel, self.ping, self.images = channel, ping, images
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         colour = parse_colour(self.colour.value)
@@ -46,12 +54,25 @@ class AnnounceModal(discord.ui.Modal, title="New announcement"):
                 f"{', '.join(COLOURS)} or a hex code like #ff8800.", ephemeral=True)
             return
         embed = discord.Embed(title=self.heading.value, description=self.body.value, colour=colour)
-        embed.set_footer(text=f"Posted by {interaction.user.display_name}",
-                         icon_url=interaction.user.display_avatar.url)
+        if self.footer.value.strip():
+            embed.set_footer(text=self.footer.value.strip())
+        else:
+            embed.set_footer(text=f"Posted by {interaction.user.display_name}",
+                             icon_url=interaction.user.display_avatar.url)
         content = {"everyone": "@everyone", "here": "@here"}.get(self.ping)
         try:
+            files = []
+            for slot, attachment in self.images.items():
+                # Fixed names so an image and thumbnail called e.g. qr.png don't clash.
+                name = slot + (os.path.splitext(attachment.filename)[1].lower() or ".png")
+                files.append(await attachment.to_file(filename=name))
+                url = f"attachment://{name}"
+                if slot == "image":
+                    embed.set_image(url=url)
+                else:
+                    embed.set_thumbnail(url=url)
             message = await self.channel.send(
-                content=content, embed=embed,
+                content=content, embed=embed, files=files,
                 allowed_mentions=discord.AllowedMentions(
                     everyone=content is not None, roles=False, users=False))
         except discord.HTTPException as exc:
@@ -72,13 +93,27 @@ class Announce(commands.Cog):
     @app_commands.guild_only()
     @mod_command("announce")
     @app_commands.describe(channel="Where to post it (default: here)",
-                           ping="Who to notify")
+                           ping="Who to notify",
+                           image="Big picture at the bottom of the embed (e.g. a QR code)",
+                           thumbnail="Small picture in the top-right corner (e.g. a logo)")
     async def announce(self, interaction: discord.Interaction,
                        channel: discord.TextChannel | None = None,
-                       ping: Literal["none", "here", "everyone"] = "none") -> None:
+                       ping: Literal["none", "here", "everyone"] = "none",
+                       image: discord.Attachment | None = None,
+                       thumbnail: discord.Attachment | None = None) -> None:
         channel = channel or interaction.channel
         if not isinstance(channel, discord.TextChannel):
             await interaction.response.send_message("Pick a text channel.", ephemeral=True)
+            return
+        images = {slot: a for slot, a in (("image", image), ("thumbnail", thumbnail)) if a}
+        for a in images.values():
+            if not (a.content_type or "").startswith("image/"):
+                await interaction.response.send_message(f"`{a.filename}` isn't an image.",
+                                                        ephemeral=True)
+                return
+        if sum(a.size for a in images.values()) > channel.guild.filesize_limit:
+            await interaction.response.send_message("Those images are too big to upload here.",
+                                                    ephemeral=True)
             return
         # The bot must not post where the person couldn't post themselves.
         mine = channel.permissions_for(interaction.user)
@@ -90,7 +125,7 @@ class Announce(commands.Cog):
             await interaction.response.send_message(
                 "You don't have permission to ping @everyone or @here there.", ephemeral=True)
             return
-        await interaction.response.send_modal(AnnounceModal(channel, ping))
+        await interaction.response.send_modal(AnnounceModal(channel, ping, images))
 
 
 async def setup(bot: commands.Bot) -> None:
