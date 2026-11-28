@@ -1,21 +1,26 @@
 # 🧙 Discord Server Setup Wizard
 
+[![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![discord.py](https://img.shields.io/badge/discord.py-2.x-5865F2?logo=discord&logoColor=white)](https://github.com/Rapptz/discord.py)
+[![Docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A Discord bot that builds a complete, themed server for you, then helps run it. Run `/setup`, answer a few interactive questions (buttons, menus and pop-up forms), and the bot creates styled roles, categories and channels with permissions already set up. It also runs the server day to day:
 - **Members:** verification, welcome messages, reaction roles, leveling, giveaways, suggestions, birthdays and join-to-create voice rooms.
 - **Moderators:** support tickets, moderation with automatic escalation, lockdowns, Discord AutoMod, and a log of edited and deleted messages.
 - **Admins:** live stats, announcements and reminders, plus backups, restore and reusable server templates.
 
-Built with [discord.py](https://github.com/Rapptz/discord.py) 2.x.
+Built with [discord.py](https://github.com/Rapptz/discord.py) 2.x and SQLite. No external services needed.
+
+**[Features](#-features) · [Installation](#-installation) · [Commands](#commands) · [Customising](#-customising) · [Troubleshooting](#%EF%B8%8F-troubleshooting) · [Running 24/7](#%EF%B8%8F-running-247)**
 
 ---
 
 ## ✨ Features
 
 - **Interactive wizard:** server type → features → details → follow-up questions → fresh start or keep existing → preview → build with a live progress bar.
-- **6 themed server types**, each with its own coloured roles, emoji channel names, category names, welcome message and **rules**:
+- **7 themed server types**, each with its own coloured roles, emoji channel names, category names, welcome message and **rules**:
 
-  | Type | Roles (top → bottom) | Example channels |
-  |---|---|---|
   | Type | Roles (top → bottom) | Level rewards | Example channels |
   |---|---|---|---|
   | 🎮 Gaming | 🏆 Champion, 🎮 Game Master, 📺 Streamer, 🕹️ Player | 🎯 Rookie (3) → ⚔️ Veteran (10) → 🔥 Pro Player (25) | `🔍┃lfg`, `🎬┃clips`, `🎧 Squad 1` |
@@ -24,9 +29,9 @@ Built with [discord.py](https://github.com/Rapptz/discord.py) 2.x.
   | 🎬 Creator / YouTube | 🎬 Creator, 🛠️ Crew, 💎 Subscriber, 🎨 Artist, ⭐ Fan | 🌱 Regular Viewer (3) → 🔥 Superfan (15) | `🎥┃uploads`, `💡┃feedback`, `🤝┃collabs` |
   | 💬 General hangout | 🌟 Guardian, 🎉 Party Starter, 🌸 Resident | 🌱 Newbie (3) → 💫 Regular (10) → 🏅 Legend (30) | `🌀┃off-topic`, `👋┃introductions` |
   | 💼 Work / Team | 🏛️ Founder, 🧑‍💼 Manager, 🧠 Team Lead, 👔 Team Member, 🤝 Guest | 🌱 New Hire (3) → ⭐ Rising Star (10) → 🏆 MVP (25) | `📋┃standup`, `✅┃tasks`, `📞 Meeting Room 1` |
-  | 📖 Manga Scans | 👑 Group Leader, 🖋️ Scan Team, 🈂️ Translator, 📦 Raw Provider, 💎 Supporter, 📖 Reader | 🌱 New Reader (3) → 🔖 Avid Reader (10) → 📚 Bookworm (25) | `-=Projects=-`, `scan-requests` (6 h slowmode), hidden `-=Workroom=-` |
+  | 📖 Manga Scans | 👑 Group Leader, 🖋️ Scan Team, 🈂️ Translator, 📦 Raw Provider, 💎 Supporter, 📖 Reader | 🌱 New Reader (3) → 🔖 Avid Reader (10) → 📚 Bookworm (25) | `🗂️┃projects`, `📥┃scan-requests` (6 h slowmode), hidden `🈂️┃translation` |
 
-  Each type also has its own welcome message and rules, posted in the rules channel. For example, Fantasy greets newcomers with *"A new traveler approaches the castle gates!"* and posts **⚖️ The Laws of the Realm**. Work posts a **📘 Team Handbook** and has verification on by default.
+  Each type also has its own welcome message and rules, posted in the rules channel. For example, Fantasy greets newcomers with *"A new traveler approaches the castle gates!"* and posts **⚖️ The Laws of the Realm**. Work posts a **📘 Team Handbook** and has verification on by default. Manga Scans uses `-=Name=-` category headers and a staff-only workroom for the translation team.
 
 - **Permissions handled for you**
   - Announcements: everyone reads, only staff post.
@@ -49,10 +54,11 @@ Built with [discord.py](https://github.com/Rapptz/discord.py) 2.x.
 - **🎉 Giveaways:** `/giveaway start`, entered with a button. Winners are drawn automatically, and a **🔁 Reroll** button lets the host pick a new winner if someone doesn't claim their prize.
 - **💡 Suggestions:** `/suggest` posts an idea for 👍/👎 voting, and staff approve or decline it with a note. The author is DM'd the decision.
 - **🎂 Birthdays:** `/birthday set`. On the day, members get a 🎂 Birthday role and a themed shout-out.
-- **📣 `/announce`** (styled announcements), **⏰ `/remind`** (personal or repeating channel reminders), and **❓ `/help`** (shows only the commands you can use).
+- **📣 `/announce`** (styled announcements with optional images, e.g. a donation QR code), **⏰ `/remind`** (personal or repeating channel reminders), and **❓ `/help`** (shows only the commands you can use).
 - **🧹 Fresh start (optional):** deletes all existing channels and builds from scratch. You must type `DELETE` to confirm.
 - **💾 Backups:** the layout is saved automatically before anything deletes channels, and `/restore` brings it back. `/backup` saves one any time.
 - **📐 Templates:** save a server's layout and apply it in another server. Export it as a file to share.
+- **🔑 Shared access:** the owner can trust roles with `/access` so their team can run `/setup`, `/backup`, `/restore` and `/template apply`. `/reset` stays owner-only.
 - **Safe**
   - Everything the bot creates is tracked in SQLite.
   - `/reset` removes **only** what the bot made.
@@ -210,6 +216,7 @@ So anyone can copy a server's layout they like and build it in their own server 
 
 ### After setup: what to do next
 
+- **Let your team help (optional):** `/access add role:<team role>` lets that role run `/setup`, `/backup`, `/restore` and `/template apply`. Then allow the role on those commands under **Server Settings → Integrations → the bot** so they appear in its `/` menu.
 - **Give your moderators the staff role** (e.g. ⚔️ Knight, 🎮 Game Master). It has moderation powers: delete messages, time out, mute/move in voice, change nicknames.
 - **Hand out the cosmetic ranks yourself** (e.g. 👑 King, 👸 Queen, 🏆 Champion). They're displayed separately and coloured but carry no extra permissions.
 - **Check the rules.** The bot posts a themed set. Edit them in `templates.py` (`"rules"`) before running `/setup`, or post your own; the rules channel is read-only for members, but staff can post in it.
@@ -248,11 +255,11 @@ Everything lives in [`templates.py`](templates.py). No other code needs to chang
   - themed `roles` (use `"above_staff": True` for cosmetic top ranks, `"level": 10` for a leveling reward)
   - `welcome_message` (with a `{user}` placeholder)
   - `rules`: `{"title": ..., "items": [(emoji, rule, details), ...]}`
-  - `channels`, `default_features`, `default_self_roles` (one group per line)
+  - `channels`, `default_features`, `default_reaction_roles` (one group per line)
   - optionally `category_names` and `renames` to re-theme shared channels, e.g. `"announcements": ("📯", "royal-decrees")`
 - **New feature:** add an entry to `FEATURES` with its `channels` and optional `followups`.
 - **New category:** add it to `CATEGORIES` with a permission preset (`public`, `announcement`, `readonly`, `staff_only`, `tickets` or `locked`).
-- **Channels:** use `text(name, category, preset, emoji="📢")` and `voice(name, category, emoji="🔊")`. Text channels are shown as `📢┃name`. Pass `ungated=True` to keep a channel visible before members verify.
+- **Channels:** use `text(name, category, preset, emoji="📢")` and `voice(name, category, emoji="🔊")`. Text channels are shown as `📢┃name`. Pass `ungated=True` to keep a channel visible before members verify, and `slowmode=3600` (seconds, up to 21600) to rate-limit it.
 - **Leveling speed:** `XP_PER_MESSAGE` and `XP_COOLDOWN_SECONDS`.
 - **Warning escalation:** `WARN_ESCALATION`, e.g. `[(3, 3600), (5, 86400)]` means 3 warnings = 1-hour mute.
 - **AutoMod:** `AUTOMOD_BLOCKED_KEYWORDS` (scam phrases, `*` = wildcard) and `AUTOMOD_MENTION_LIMIT`.
@@ -294,7 +301,8 @@ cogs/
   giveaways.py      /giveaway with enter and reroll buttons
   suggestions.py    /suggest with voting and staff approve/decline
   birthdays.py      /birthday, daily birthday role and shout-out
-  announce.py       /announce
+  announce.py       /announce (with optional image uploads)
+  access.py         /access: roles the owner trusts to build the server
   reminders.py      /remind
   message_log.py    edited/deleted message log
   help.py           /help
@@ -332,7 +340,6 @@ More in [setup.md](setup.md#troubleshooting).
 - **Message log** only knows the old text of messages the bot saw while running (it remembers the last 5,000). Older ones show "(not in my memory)".
 - **Birthdays, giveaways and reminders** use UTC. Reminders accept a `utc_offset` for times of day, and every time shown is a Discord timestamp that appears in each person's own time zone.
 - **Server-wide lockdown** turns off sending for @everyone. Channels that explicitly allow @everyone to send (made by hand) stay open, so lock those individually.
-
 - **Fresh start** can't delete the rules or updates channels that Discord requires on **Community** servers. They're skipped and listed as a warning.
 - **Muted** is applied to every pre-existing channel, one API call each, so this is slow on very large servers.
 - **Reaction roles** only use the emoji already on each message; members can't add new ones there. If a moderator removes a reaction role by hand, the member's reaction stays until they click it again.
@@ -349,6 +356,7 @@ More in [setup.md](setup.md#troubleshooting).
   - The verify button, auto-role, level rewards and `/mute` re-check each role every time. If someone later gives that role moderator permissions, the bot stops handing it out.
 - **Role icons** (images next to names) need Server Boost level 2, so the role emoji are part of the names instead.
 - **Limits per run:** 10 extra channels, 20 subjects, 20 reaction roles in up to 5 groups.
+- **Offline behaviour:** buttons, reaction roles, tickets, welcomes and leveling need the bot running. Channels, roles, posted messages, slowmode and AutoMod stay in place while it's offline.
 
 ---
 
